@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>跨场景规则与沟通冲突对照：视觉专题报告</title>
+  <style>
+    /* 配色与质感变量 */
+    :root {
+      --bg-page: #f5f2eb;
+      --bg-dot: rgba(31, 35, 40, 0.06);
+      --bg-card: #ffffff;
+      --bg-subtle: #ebe6dc;
+      --text-main: #181a1f;
+      --text-muted: #5a606d;
+      --border-color: #dcd5c7;
+
+      /* 案例一：焦糖咖啡色调 */
+      --cafe-primary: #b45309;
+      --cafe-soft: #fef3c7;
+      --cafe-paper: #fffdf7;
+      --cafe-line: #f3e8d2;
+
+      /* 案例二：复古网游蓝紫色调 */
+      --game-primary: #2563eb;
+      --game-dark: #0f172a;
+      --game-soft: #dbeafe;
+      --game-neon: #38bdf8;
+
+      --accent-teal: #0d9488;
+      --shadow-card: 0 12px 32px rgba(24, 26, 31, 0.07);
+      --radius: 16px;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0f1115;
+      --bg-dot: rgba(255, 255, 255, 0.05);
+      --bg-card: #171a21;
+      --bg-subtle: #212630;
+      --text-main: #f0f3f7;
+      --text-muted: #98a2b3;
+      --border-color: #2b313d;
+
+      --cafe-primary: #f59e0b;
+      --cafe-soft: rgba(245, 158, 11, 0.14);
+      --cafe-paper: #221f1a;
+      --cafe-line: #363026;
+
+      --game-primary: #60a5fa;
+      --game-dark: #0b0f19;
+      --game-soft: rgba(96, 165, 250, 0.15);
+      --game-neon: #38bdf8;
+
+      --accent-teal: #2dd4bf;
+      --shadow-card: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-page);
+      background-image: radial-gradient(var(--bg-dot) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--text-main);
+      line-height: 1.75;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* 顶部阅读进度条 */
+    .read-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cafe-primary), var(--accent-teal), var(--game-primary));
+      z-index: 100;
+      transition: width 0.1s linear;
+    }
+
+    /* 顶部导航 */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background-color: rgba(245, 242, 235, 0.82);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    [data-theme="dark"] header.topbar {
+      background-color: rgba(15, 17, 21, 0.82);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--cafe-primary), var(--game-primary));
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--text-main);
+      background-color: var(--bg-subtle);
+    }
+
+    .theme-btn {
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    .theme-btn:hover {
+      transform: translateY(-1px);
+      background: var(--bg-subtle);
+    }
+
+    /* 主容器 */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    /* 封面 Hero 区（左右图文结构） */
+    .hero-cover {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 32px;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 36px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 48px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (max-width: 860px) {
+      .hero-cover {
+        grid-template-columns: 1fr;
+        padding: 24px;
+      }
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .hero-cover h1 {
+      font-size: clamp(26px, 3.6vw, 38px);
+      line-height: 1.25;
+      margin-bottom: 16px;
+      font-weight: 800;
+    }
+
+    .hero-cover h1 span.hl-cafe {
+      color: var(--cafe-primary);
+    }
+
+    .hero-cover h1 span.hl-game {
+      color: var(--game-primary);
+    }
+
+    .hero-lead {
+      font-size: 15.5px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      min-width: 120px;
+    }
+
+    .stat-pill .num {
+      display: block;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .stat-pill .label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .hero-art {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at center, var(--bg-subtle) 0%, transparent 72%);
+      border-radius: 18px;
+      padding: 12px;
+    }
+
+    /* 通用区块标题 */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin: 52px 0 22px;
+      flex-wrap: wrap;
+    }
+
+    .section-head h2 {
+      font-size: 24px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-head p {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* 案例一：咖啡店实体便签场景还原 */
+    .cafe-showcase {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 22px;
+      padding: 32px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 36px;
+      position: relative;
+    }
+
+    .scene-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+
+    .scene-tag.cafe {
+      background: var(--cafe-soft);
+      color: var(--cafe-primary);
+    }
+
+    .scene-tag.game {
+      background: var(--game-soft);
+      color: var(--game-primary);
+    }
+
+    .cafe-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      margin-top: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .cafe-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 模拟实体手写便签纸 */
+    .notes-board {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      padding: 22px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--bg-subtle), transparent);
+      border: 1px solid var(--border-color);
+    }
+
+    @media (max-width: 600px) {
+      .notes-board {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .handwritten-note {
+      position: relative;
+      background-color: var(--cafe-paper);
+      background-image: repeating-linear-gradient(
+        transparent,
+        transparent 27px,
+        var(--cafe-line) 28px
+      );
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 28px 18px 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+      font-size: 13.5px;
+      line-height: 28px;
+      color: var(--text-main);
+      transform: rotate(-1deg);
+      transition: transform 0.25s ease;
+    }
+
+    .handwritten-note:nth-child(2) {
+      transform: rotate(1.2deg);
+    }
+
+    .handwritten-note:hover {
+      transform: rotate(0deg) translateY(-4px);
+    }
+
+    /* 纸条顶部半透明胶带 */
+    .handwritten-note::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 68px;
+      height: 20px;
+      background: rgba(245, 158, 11, 0.35);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 2px;
+    }
+
+    .note-sticker {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+      opacity: 0.9;
+    }
+
+    .note-title {
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--cafe-primary);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    /* 右侧细节与菜单价签卡片 */
+    .cafe-details {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .menu-price-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .price-badge {
+      background: var(--cafe-primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 20px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      text-align: center;
+      line-height: 1.1;
+      flex-shrink: 0;
+    }
+
+    .price-badge small {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      opacity: 0.9;
+    }
+
+    .detail-box {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+    }
+
+    .detail-box h4 {
+      font-size: 14px;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    .detail-box p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    /* 案例二：复古网游论坛终端/窗口风格 */
+    .game-showcase {
+      background: var(--game-dark);
+      color: #e2e8f0;
+      border-radius: 22px;
+      padding: 32px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid #1e293b;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .game-window {
+      margin-top: 20px;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      background: #0b1120;
+      overflow: hidden;
+    }
+
+    .game-window-bar {
+      background: #1e293b;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .win-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .win-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #475569;
+    }
+
+    .win-dots span:nth-child(1) { background: #ef4444; }
+    .win-dots span:nth-child(2) { background: #f59e0b; }
+    .win-dots span:nth-child(3) { background: #10b981; }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+      padding: 22px;
+    }
+
+    @media (max-width: 860px) {
+      .game-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .forum-claims {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .claim-item {
+      background: rgba(30, 41, 59, 0.7);
+      border-left: 3px solid var(--game-neon);
+      padding: 12px 14px;
+      border-radius: 0 8px 8px 0;
+      font-size: 13.5px;
+      color: #cbd5e1;
+    }
+
+    .claim-item strong {
+      color: #ffffff;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .server-status-panel {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed #334155;
+    }
+
+    .status-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .tag-red {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .tag-blue {
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* 可视化演化路径与对比图表区 */
+    .visual-analytics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .visual-analytics {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .chart-card h3 {
+      font-size: 17px;
+      margin-bottom: 6px;
+    }
+
+    .chart-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    /* 冲突演化流程图 */
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .flow-node {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+
+    .flow-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--text-main);
+      color: var(--bg-page);
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .flow-node h4 {
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+
+    .flow-node p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* 维度对比条形图 */
+    .bar-group {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .bar-row-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .bar-track {
+      height: 10px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 5px;
+    }
+
+    .bar-fill-cafe {
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b, var(--cafe-primary));
+      border-radius: 999px;
+    }
+
+    .bar-fill-game {
+      height: 100%;
+      background: linear-gradient(90deg, #60a5fa, var(--game-primary));
+      border-radius: 999px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 14px;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend i {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* 多维分析选项卡 */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      padding: 9px 18px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--text-main);
+      color: var(--bg-page);
+      border-color: var(--text-main);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .insight-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .insight-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      color: var(--accent-teal);
+    }
+
+    .insight-card h4 {
+      font-size: 15.5px;
+      margin-bottom: 6px;
+    }
+
+    .insight-card p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    /* 边界说明与页脚 */
+    .notice {
+      margin-top: 48px;
+      padding: 18px 22px;
+      border-radius: 14px;
+      border: 1px dashed var(--border-color);
+      background: var(--bg-card);
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* 滚动入场动画 */
+    .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="read-progress" id="readProgress"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>跨场景规则与沟通冲突 · 视觉专题</span>
+      </div>
+      <div class="nav-actions">
+        <a class="nav-link" href="#cafe-case">咖啡店提醒</a>
+        <a class="nav-link" href="#game-case">神泪论坛争议</a>
+        <a class="nav-link" href="#analytics">机制对比</a>
+        <a class="nav-link" href="#perspectives">多维视角</a>
+        <button class="theme-btn" id="themeToggle" type="button">深色模式</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 杂志风封面 Hero -->
+    <section class="hero-cover reveal visible">
+      <div>
+        <span class="hero-kicker">CASE STUDY · 线下门店 vs 线上跨服</span>
+        <h1>
+          当<span class="hl-cafe">手写中文提醒</span>遇上<span class="hl-game">跨服IP争议</span>
+        </h1>
+        <p class="hero-lead">
+          相隔多年的两起事件——一处在首尔街头的高客流咖啡店，一处在早年的韩国网游《神泪》论坛——却在“语言不通、规则预期错位、部分个体失礼或越界”上呈现了高度相似的冲突轨迹。
+        </p>
+        <div class="hero-stats">
+          <div class="stat-pill">
+            <span class="num">2 个场景</span>
+            <span class="label">线下消费 / 线上网游</span>
+          </div>
+          <div class="stat-pill">
+            <span class="num">3.3k ₩</span>
+            <span class="label">平价咖啡约 ¥16.5</span>
+          </div>
+          <div class="stat-pill">
+            <span class="num">3 组核心诱因</span>
+            <span class="label">语言 · 稀缺 · 规则</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 原创 SVG 双场景拼贴插画 -->
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 360 280" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+          <!-- 背景装饰圆 -->
+          <circle cx="180" cy="140" r="115" fill="currentColor" opacity="0.04" />
+          <!-- 左侧：咖啡杯与便签 -->
+          <g transform="translate(26, 48)">
+            <rect x="0" y="20" width="128" height="156" rx="14" fill="#fffdf7" stroke="#d97706" stroke-width="2" />
+            <rect x="44" y="10" width="40" height="16" rx="3" fill="#fbbf24" opacity="0.65" />
+            <!-- 咖啡杯图标 -->
+            <path d="M40 58 h42 v34 a14 14 0 0 1 -14 14 h-14 a14 14 0 0 1 -14 -14 z" fill="#b45309" />
+            <path d="M82 65 h10 a8 8 0 0 1 0 16 h-10" fill="none" stroke="#b45309" stroke-width="4" />
+            <path d="M52 46 q4 -8 0 -14 M64 46 q4 -8 0 -14" fill="none" stroke="#d97706" stroke-width="2.5" stroke-linecap="round" />
+            <!-- 模拟文字横线 -->
+            <rect x="20" y="122" width="88" height="6" rx="3" fill="#d6c7b2" />
+            <rect x="20" y="136" width="68" height="6" rx="3" fill="#d6c7b2" />
+            <rect x="20" y="150" width="76" height="6" rx="3" fill="#d6c7b2" />
+            <!-- 可爱小星星贴纸 -->
+            <circle cx="106" cy="154" r="11" fill="#fde68a" />
+            <text x="106" y="158" text-anchor="middle" font-size="11" fill="#b45309">★</text>
+          </g>
+
+          <!-- 中间连接闪电/冲突符号 -->
+          <path d="M164 138 L196 138" stroke="#0d9488" stroke-width="2.5" stroke-dasharray="4 4" />
+          <circle cx="180" cy="138" r="14" fill="#0d9488" />
+          <text x="180" y="143" text-anchor="middle" font-size="13" font-weight="bold" fill="#ffffff">VS</text>
+
+          <!-- 右侧：复古网游服务器窗口 -->
+          <g transform="translate(204, 48)">
+            <rect x="0" y="20" width="130" height="156" rx="12" fill="#0f172a" stroke="#3b82f6" stroke-width="2" />
+            <rect x="0" y="20" width="130" height="24" rx="10" fill="#1e293b" />
+            <circle cx="14" cy="32" r="3.5" fill="#ef4444" />
+            <circle cx="26" cy="32" r="3.5" fill="#f59e0b" />
+            <circle cx="38" cy="32" r="3.5" fill="#10b981" />
+            <!-- 屏蔽图标 -->
+            <circle cx="65" cy="86" r="24" fill="rgba(59,130,246,0.18)" stroke="#60a5fa" stroke-width="2.5" />
+            <line x1="49" y1="70" x2="81" y2="102" stroke="#ef4444" stroke-width="3" stroke-linecap="round" />
+            <rect x="22" y="126" width="86" height="18" rx="4" fill="#1e293b" stroke="#334155" />
+            <text x="65" y="139" text-anchor="middle" font-size="9.5" font-family="monospace" fill="#93c5fd">SERVER 03 · IP</text>
+            <rect x="34" y="152" width="62" height="6" rx="3" fill="#334155" />
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 案例一：咖啡店实体便签 -->
+    <section id="cafe-case" class="cafe-showcase reveal">
+      <span class="scene-tag cafe">案例一 · 近期线下消费场景</span>
+      <h2>韩国咖啡店门口的“手写中文提醒”</h2>
+      <p style="color: var(--text-muted); font-size: 14.5px; margin-top: 6px;">
+        以下卡片视觉化还原了门店取餐口两张手写纸条的核心内容与贴纸细节。
+      </p>
+
+      <div class="cafe-layout">
+        <!-- 实体手写纸条模拟区 -->
+        <div class="notes-board">
+          <div class="handwritten-note">
+            <span class="note-title">纸条 01 · 沟通与情绪边界</span>
+            “请不要因为店员听不懂中文而辱骂或大声吼叫，最近这种情况经常发生，请互相尊重和理解。店员忙其他工作时，请稍等一下。不是故意无视您，只是在工作。”
+            <svg class="note-sticker" width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="10" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>
+              <circle cx="9" cy="10" r="1.3" fill="#92400e"/>
+              <circle cx="15" cy="10" r="1.3" fill="#92400e"/>
+              <path d="M8.5 14.5 Q12 17.5 15.5 14.5" stroke="#92400e" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <div class="handwritten-note">
+            <span class="note-title">纸条 02 · 限量周边规则</span>
+            “每人只能领取一个杯套，并且只能提供指定的杯套。因为杯套分为大号和小号，如果没有提供V款杯套，表明该款已经没有库存了。希望大家能够理解。”
+            <svg class="note-sticker" width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="#fed7aa" stroke="#ea580c" stroke-width="1.5"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 右侧视觉细节卡片 -->
+        <div class="cafe-details">
+          <div class="menu-price-card">
+            <div class="price-badge">
+              3.3 ~ 3.8
+              <small>千韩元 / 杯</small>
+            </div>
+            <div>
+              <h4 style="font-size: 14.5px; margin-bottom: 3px;">菜单标价乌龙解析</h4>
+              <p style="font-size: 13px; color: var(--text-muted);">
+                韩国平价连锁咖啡习惯省略三个零，“3.3”实为 3,300 韩元（折合人民币约 16.5 元），并非某些网友误以为的“三块多”。
+              </p>
+            </div>
+          </div>
+
+          <div class="detail-box">
+            <h4>字迹里的善意与克制</h4>
+            <p>网友从“送”“杯套”“解”等字的笔顺习惯推断，纸条很可能是学过中文的韩国店员一笔一画写下的，还贴了可爱贴纸来缓和语气。</p>
+          </div>
+
+          <div class="detail-box">
+            <h4>沟通失衡的常见现场</h4>
+            <p>部分顾客在明知语言不通时不使用翻译软件，而是一直“硬说中文”；在店员忙碌无法即时回应时，容易误以为遭到歧视，甚至吼叫或偷拍挂网。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 案例二：复古网游论坛窗口 -->
+    <section id="game-case" class="game-showcase reveal">
+      <span class="scene-tag game">案例二 · 早年线上游戏论坛（原帖观点）</span>
+      <h2 style="color: #ffffff; font-size: 22px;">韩国《神泪》论坛《请封掉中国人的IP》</h2>
+      <p style="color: #94a3b8; font-size: 14px; margin-top: 6px;">
+        以下以复古网游论坛终端窗口的形式，还原该早期翻译帖中的玩家投诉点与服务器后续状态。
+      </p>
+
+      <div class="game-window">
+        <div class="game-window-bar">
+          <div class="win-dots"><span></span><span></span><span></span></div>
+          <span>INIX · 神泪韩国三服论坛帖归档</span>
+          <span>[TRANSLATED LOG]</span>
+        </div>
+
+        <div class="game-grid">
+          <div class="forum-claims">
+            <div class="claim-item">
+              <strong>1. 语言刷屏与无端辱骂</strong>
+              原帖作者称遇到部分玩家刷屏询问英语，在回答“My English is poor”后反遭刷屏脏话辱骂。
+            </div>
+            <div class="claim-item">
+              <strong>2. 按角色名区分国籍并恶意 PK</strong>
+              帖中提到部分玩家以英文 ID 为界限，针对本地玩家进行辱骂与围攻，迫使部分韩国玩家改用英文名避嫌。
+            </div>
+            <div class="claim-item">
+              <strong>3. 外挂信任危机与封锁呼吁</strong>
+              作者列举此前《星际争霸》MapHack、《龙族》变速齿轮等争议，对三服短时间内出现高级机甲表示怀疑，情绪化地呼吁官方封锁 IP。
+            </div>
+          </div>
+
+          <div class="server-status-panel">
+            <div>
+              <h4 style="font-size: 14px; color: #f8fafc; margin-bottom: 12px;">服务器状态档案</h4>
+              <div class="status-row">
+                <span>主要争议区服</span>
+                <span class="tag-blue">韩国三服</span>
+              </div>
+              <div class="status-row">
+                <span>国内代理背景</span>
+                <span style="color: #cbd5e1;">已有公司签约代理</span>
+              </div>
+              <div class="status-row">
+                <span>原帖核心诉求</span>
+                <span class="tag-red">呼吁封禁 IP</span>
+              </div>
+              <div class="status-row">
+                <span>译者后记记录</span>
+                <span class="tag-red">官网已限制账号申请</span>
+              </div>
+            </div>
+            <p style="font-size: 12px; color: #64748b; line-height: 1.5;">
+              注：原帖带有强烈情绪与主观推断，此处仅展示其陈述内容作为案例对比。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 机制对比与可视化分析 -->
+    <section id="analytics" class="reveal">
+      <div class="section-head">
+        <h2>冲突演化路径与维度对比</h2>
+        <p>两起事件虽然跨越线上与线下，但冲突升级的底层结构高度一致</p>
+      </div>
+
+      <div class="visual-analytics">
+        <!-- 左图：冲突升级路径 -->
+        <div class="chart-card">
+          <h3>冲突升级四步路径</h3>
+          <p class="chart-sub">当沟通成本与规则预期同时失衡时，矛盾如何被迅速放大</p>
+
+          <div class="flow-steps">
+            <div class="flow-node">
+              <div class="flow-num">1</div>
+              <div>
+                <h4>前置条件：跨语言环境 + 高需求聚集</h4>
+                <p>偶像应援周边期大量游客涌入 / 国内代理前大量玩家跨服涌入韩服。</p>
+              </div>
+            </div>
+            <div class="flow-node">
+              <div class="flow-num">2</div>
+              <div>
+                <h4>摩擦触发：沟通受阻与信息不对称</h4>
+                <p>店员听不懂中文且正忙碌 / 游戏内语言不通且缺乏分区引导。</p>
+              </div>
+            </div>
+            <div class="flow-node">
+              <div class="flow-num">3</div>
+              <div>
+                <h4>行为失范：部分个体情绪失控或越界</h4>
+                <p>对店员大声吼叫辱骂、偷拍挂网 / 刷屏骂人、恶意 PK、使用外挂。</p>
+              </div>
+            </div>
+            <div class="flow-node">
+              <div class="flow-num">4</div>
+              <div>
+                <h4>结果反馈：防御性规则收紧</h4>
+                <p>门店贴出中文限定告示 / 原住民论坛抗议，官方限制注册或封区。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右图：维度强度对比条形图 -->
+        <div class="chart-card">
+          <h3>双案例特征强度对照</h3>
+          <p class="chart-sub">基于两篇文本描述的场景特征直观对比</p>
+
+          <div class="bar-group">
+            <div>
+              <div class="bar-row-label">
+                <span>语言沟通障碍影响</span>
+                <span>线下 90% · 线上 85%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill-cafe" style="width: 90%;"></div></div>
+              <div class="bar-track"><div class="bar-fill-game" style="width: 85%;"></div></div>
+            </div>
+
+            <div>
+              <div class="bar-row-label">
+                <span>规则破坏烈度（限领 vs 外挂/PK）</span>
+                <span>线下 55% · 线上 95%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill-cafe" style="width: 55%;"></div></div>
+              <div class="bar-track"><div class="bar-fill-game" style="width: 95%;"></div></div>
+            </div>
+
+            <div>
+              <div class="bar-row-label">
+                <span>双方情绪对抗程度</span>
+                <span>线下 65% · 线上 95%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill-cafe" style="width: 65%;"></div></div>
+              <div class="bar-track"><div class="bar-fill-game" style="width: 95%;"></div></div>
+            </div>
+
+            <div>
+              <div class="bar-row-label">
+                <span>管理方缓冲措施温和度</span>
+                <span>线下 90% · 线上 25%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill-cafe" style="width: 90%;"></div></div>
+              <div class="bar-track"><div class="bar-fill-game" style="width: 25%;"></div></div>
+            </div>
+          </div>
+
+          <div class="legend">
+            <span><i style="background: var(--cafe-primary);"></i>案例一：韩国咖啡店</span>
+            <span><i style="background: var(--game-primary);"></i>案例二：神泪跨服论坛</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 多维分析选项卡 -->
+    <section id="perspectives" class="reveal">
+      <div class="section-head">
+        <h2>多维视角拆解</h2>
+        <p>点击下方标签切换不同观察维度</p>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" type="button" data-tab="behavior">个体行为与公共礼仪</button>
+        <button class="tab-btn" type="button" data-tab="barrier">语言障碍与认知差异</button>
+        <button class="tab-btn" type="button" data-tab="governance">提示机制与规则治理</button>
+      </div>
+
+      <div class="tab-panel active" id="tab-behavior">
+        <div class="insight-card">
+          <div class="insight-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </div>
+          <h4>沟通受阻不等于可以失礼</h4>
+          <p>在异国消费或跨服游戏时，对方并无义务精通访客母语。因听不懂而大声吼叫、刷屏辱骂，本质上是部分当事人的情绪失控与礼仪缺失。</p>
+        </div>
+        <div class="insight-card">
+          <div class="insight-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+          </div>
+          <h4>少数越界行为消耗群体信任</h4>
+          <p>强索多份限量周边、偷拍挂网，或在游戏中开外挂破坏公平，少数人的越界行为会迅速恶化本地服务者或原服玩家对整个外部群体的观感。</p>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-barrier">
+        <div class="insight-card">
+          <div class="insight-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+            </svg>
+          </div>
+          <h4>服务节奏与期待落差</h4>
+          <p>平价连锁门店订单密集、人手有限，店员忙于制作饮品时无法立刻回应，易被部分心急的顾客误解为“故意冷漠”或“歧视”。</p>
+        </div>
+        <div class="insight-card">
+          <div class="insight-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+            </svg>
+          </div>
+          <h4>稀缺周边与焦虑效应</h4>
+          <p>限量明星联名杯套或早期稀有机甲装备具有高稀缺性，部分代购或玩家在焦虑情绪下更容易对“每人限领一个”或库存规则失去耐心。</p>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-governance">
+        <div class="insight-card">
+          <div class="insight-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+            </svg>
+          </div>
+          <h4>门店端：前置多语种规则看板</h4>
+          <p>在高频涉外门店中，除中文外同步提供英文、韩文对照提示，将“限领数量”“库存状态”前置化、可视化，能大幅降低口头摩擦。</p>
+        </div>
+        <div class="insight-card">
+          <div class="insight-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+            </svg>
+          </div>
+          <h4>访客与平台端：工具与机制分流</h4>
+          <p>个人出境消费善用手机翻译软件替代“硬说母语”；线上游戏面对跨服拥挤与外挂问题，则依赖反作弊检测与合理的区域分流策略。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="notice">
+      <strong>内容边界说明：</strong>
+      本页面基于你提供的两篇文本进行视觉化整理与对比。案例二《请封掉中国人的IP》属于早年网游论坛的个人情绪化翻译帖，文中包含主观推断与激烈措辞，本页面仅作为规则冲突样本引用，不对任何国家或族群作概括性评价。
+    </section>
+
+    <footer>
+      视觉专题静态页 · 原生 HTML / CSS / SVG / JS 构建，可直接本地打开与编辑<br />
+      页面生成署名：由 Antigravity（Google DeepMind 团队设计的 AI 助手，基于 Google Gemini Hydrogen 模型）生成
+    </footer>
+  </main>
+
+  <script>
+    // 顶部阅读进度条
+    const progressBar = document.getElementById("readProgress");
+    window.addEventListener("scroll", () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const percent = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
+      progressBar.style.width = percent + "%";
+    });
+
+    // 深浅色主题切换
+    const themeToggle = document.getElementById("themeToggle");
+    const root = document.documentElement;
+    themeToggle.addEventListener("click", () => {
+      const isDark = root.getAttribute("data-theme") === "dark";
+      if (isDark) {
+        root.removeAttribute("data-theme");
+        themeToggle.textContent = "深色模式";
+      } else {
+        root.setAttribute("data-theme", "dark");
+        themeToggle.textContent = "浅色模式";
+      }
+    });
+
+    // 选项卡切换
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const tabPanels = document.querySelectorAll(".tab-panel");
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = "tab-" + btn.getAttribute("data-tab");
+        tabBtns.forEach((b) => b.classList.remove("active"));
+        tabPanels.forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(target)?.classList.add("active");
+      });
+    });
+
+    // 滚动入场动效
+    const reveals = document.querySelectorAll(".reveal");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
+    reveals.forEach((el) => observer.observe(el));
+  </script>
+</body>
+</html>
