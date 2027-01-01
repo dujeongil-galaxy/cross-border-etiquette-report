@@ -159,3 +159,7 @@ https://47.112.97.173:8000/register?aff=v17mHNYv
 https://43.129.78.33:8000/register?aff=v17mHNYv · https://74.82.196.10:8000/register?aff=v17mHNYv
 
 点击[这里](https://github.com/dujeongil-galaxy)关注我的其他项目
+
+## License
+
+MIT License © 2027 dujeongil-galaxy
